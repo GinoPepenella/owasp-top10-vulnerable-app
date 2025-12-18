@@ -1,0 +1,33 @@
+{
+  "name": "owasp-top10-vulnerable-app",
+  "version": "2.0.0",
+  "description": "OSCP-style Penetration Testing Lab - OWASP Top 10 Vulnerabilities",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "docker:build": "docker build -t owasp-lab .",
+    "docker:run": "docker run -p 3000:3000 -p 2222:22 -p 3306:3306 -p 5432:5432 owasp-lab"
+  },
+  "keywords": ["owasp", "security", "vulnerabilities", "pentest", "oscp", "education"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "cookie-parser": "^1.4.6",
+    "express-session": "^1.17.3",
+    "sqlite3": "^5.1.6",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.1",
+    "xml2js": "^0.6.2",
+    "axios": "^1.6.0",
+    "node-pty": "^1.0.0",
+    "ws": "^8.14.2",
+    "multer": "^1.4.5-lts.1",
+    "express-ws": "^5.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

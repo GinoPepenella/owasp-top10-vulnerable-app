@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWASP Top 10 Penetration Testing Lab</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.2.1/css/xterm.css">
+    <link rel="stylesheet" href="styles-enhanced.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🎯 OWASP Top 10 Penetration Testing Lab</h1>
+                <p class="tagline">OSCP-Style Training Environment</p>
+                <div class="warning-banner">
+                    ⚠️ INTENTIONALLY VULNERABLE - Educational Purpose Only
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Flags Captured</div>
+                    <div class="stat-value" id="flags-captured">0/10</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Progress</div>
+                    <div class="stat-value" id="progress-percent">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">User</div>
+                    <div class="stat-value" id="current-user">Guest</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>🎯 Mission Objectives</h3>
+                    <div class="objectives-list">
+                        <div class="objective-item" data-flag="sql_injection">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">SQL Injection</span>
+                        </div>
+                        <div class="objective-item" data-flag="command_injection">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">Command Injection</span>
+                        </div>
+                        <div class="objective-item" data-flag="xxe_flag">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">XXE Exploitation</span>
+                        </div>
+                        <div class="objective-item" data-flag="idor_flag">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">IDOR Access</span>
+                        </div>
+                        <div class="objective-item" data-flag="path_traversal">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">Path Traversal</span>
+                        </div>
+                        <div class="objective-item" data-flag="ssrf_flag">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">SSRF Attack</span>
+                        </div>
+                        <div class="objective-item" data-flag="deserialization">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">Deserialization</span>
+                        </div>
+                        <div class="objective-item" data-flag="privilege_escalation">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">Privilege Escalation</span>
+                        </div>
+                        <div class="objective-item" data-flag="user_flag">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">User Flag</span>
+                        </div>
+                        <div class="objective-item" data-flag="root_flag">
+                            <span class="objective-icon">☐</span>
+                            <span class="objective-text">Root Flag</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>📊 Progress Bar</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>🔧 Quick Actions</h3>
+                    <button onclick="resetProgress()" class="action-btn">🔄 Reset Progress</button>
+                    <button onclick="showHints()" class="action-btn">💡 Show Hints</button>
+                    <button onclick="generateReport()" class="action-btn">📄 Generate Report</button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-btn active" onclick="switchTab('terminal')">
+                        🖥️ Terminal
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('vulnerabilities')">
+                        🎯 Vulnerabilities
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('secure-code')">
+                        ✅ Secure Code
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('flags')">
+                        🚩 Flags
+                    </button>
+                </nav>
+
+                <!-- Terminal Tab -->
+                <div id="terminal-tab" class="tab-content active">
+                    <div class="terminal-container">
+                        <div class="terminal-header">
+                            <span class="terminal-title">root@vulnapp:~#</span>
+                            <div class="terminal-controls">
+                                <button onclick="clearTerminal()" class="terminal-btn">Clear</button>
+                                <button onclick="reconnectTerminal()" class="terminal-btn">Reconnect</button>
+                            </div>
+                        </div>
+                        <div id="terminal"></div>
+                    </div>
+
+                    <div class="terminal-help">
+                        <h4>Terminal Commands:</h4>
+                        <code>help</code> - Show available commands<br>
+                        <code>hints</code> - Display exploitation hints<br>
+                        <code>flags</code> - List captured flags<br>
+                        <code>scan</code> - Scan for vulnerabilities<br>
+                        <code>curl, wget, nc, nmap</code> - Network tools (if available)
+                    </div>
+                </div>
+
+                <!-- Vulnerabilities Tab -->
+                <div id="vulnerabilities-tab" class="tab-content">
+                    <div class="vuln-grid">
+                        <!-- A01: Broken Access Control -->
+                        <div class="vuln-card">
+                            <div class="vuln-header">
+                                <h3>A01: Broken Access Control</h3>
+                                <button onclick="showSecureCode('idor')" class="view-secure-btn">
+                                    ✅ View Secure Code
+                                </button>
+                            </div>
+                            <div class="vuln-content">
+                                <div class="demo-box">
+                                    <h4>IDOR - Access Other Users</h4>
+                                    <input type="number" id="userId" placeholder="User ID (try 1-4)" value="1">
+                                    <button onclick="getUserData()">Get User Data</button>
+                                    <pre id="userData" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Try accessing user ID 1 (admin)</div>
+                                </div>
+
+                                <div class="demo-box">
+                                    <h4>Path Traversal</h4>
+                                    <input type="text" id="filename" placeholder="Filename" value="public.txt">
+                                    <button onclick="readFile()">Read File</button>
+                                    <pre id="fileContent" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Try ../flags/path_traversal.txt</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- A03: Injection -->
+                        <div class="vuln-card">
+                            <div class="vuln-header">
+                                <h3>A03: Injection</h3>
+                                <button onclick="showSecureCode('sql_injection')" class="view-secure-btn">
+                                    ✅ View Secure Code
+                                </button>
+                            </div>
+                            <div class="vuln-content">
+                                <div class="demo-box">
+                                    <h4>SQL Injection</h4>
+                                    <input type="text" id="loginUsername" placeholder="Username">
+                                    <input type="password" id="loginPassword" placeholder="Password">
+                                    <button onclick="login()">Login</button>
+                                    <pre id="loginResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Username: admin' OR '1'='1</div>
+                                </div>
+
+                                <div class="demo-box">
+                                    <h4>Command Injection</h4>
+                                    <input type="text" id="pingHost" placeholder="Host to ping" value="localhost">
+                                    <button onclick="pingHost()">Ping</button>
+                                    <pre id="pingResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Try: localhost; cat /etc/passwd</div>
+                                </div>
+
+                                <div class="demo-box">
+                                    <h4>XXE Injection</h4>
+                                    <textarea id="xmlInput" rows="6"><?xml version="1.0"?>
+<user>
+  <name>Test</name>
+</user></textarea>
+                                    <button onclick="parseXML()">Parse XML</button>
+                                    <pre id="xmlResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Try injecting <!DOCTYPE> with <!ENTITY></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- A08: Integrity Failures -->
+                        <div class="vuln-card">
+                            <div class="vuln-header">
+                                <h3>A08: Integrity Failures</h3>
+                                <button onclick="showSecureCode('path_traversal')" class="view-secure-btn">
+                                    ✅ View Secure Code
+                                </button>
+                            </div>
+                            <div class="vuln-content">
+                                <div class="demo-box">
+                                    <h4>Insecure Deserialization</h4>
+                                    <textarea id="deserializeData" rows="3">{"admin":true,"username":"attacker"}</textarea>
+                                    <button onclick="deserialize()">Deserialize</button>
+                                    <pre id="deserializeResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Set admin:true to escalate</div>
+                                </div>
+
+                                <div class="demo-box">
+                                    <h4>Mass Assignment</h4>
+                                    <input type="number" id="updateUserId" placeholder="User ID" value="2">
+                                    <input type="text" id="updateRole" placeholder="Role" value="admin">
+                                    <input type="email" id="updateEmail" placeholder="Email">
+                                    <button onclick="updateProfile()">Update Profile</button>
+                                    <pre id="updateResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Change your role to admin</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- A10: SSRF -->
+                        <div class="vuln-card">
+                            <div class="vuln-header">
+                                <h3>A10: SSRF</h3>
+                                <button onclick="showSecureCode('ssrf')" class="view-secure-btn">
+                                    ✅ View Secure Code
+                                </button>
+                            </div>
+                            <div class="vuln-content">
+                                <div class="demo-box">
+                                    <h4>Fetch Arbitrary URL</h4>
+                                    <input type="text" id="fetchUrl" placeholder="URL to fetch" value="http://example.com">
+                                    <button onclick="fetchUrl()">Fetch URL</button>
+                                    <pre id="fetchResult" class="output"></pre>
+                                    <div class="hint-box">💡 Hint: Try http://localhost:3000/api/admin/users</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secure Code Tab -->
+                <div id="secure-code-tab" class="tab-content">
+                    <div class="secure-code-container">
+                        <h2>Secure Code Implementations</h2>
+                        <p>Compare vulnerable code with secure implementations to learn best practices.</p>
+
+                        <div class="code-selector">
+                            <label>Select Vulnerability:</label>
+                            <select id="secureCodeSelect" onchange="loadSecureCode()">
+                                <option value="">Choose a vulnerability...</option>
+                                <option value="sql_injection">SQL Injection</option>
+                                <option value="command_injection">Command Injection</option>
+                                <option value="idor">IDOR / Access Control</option>
+                                <option value="path_traversal">Path Traversal</option>
+                                <option value="ssrf">SSRF</option>
+                            </select>
+                        </div>
+
+                        <div id="secureCodeDisplay" class="code-comparison">
+                            <p class="placeholder">Select a vulnerability above to see the secure implementation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flags Tab -->
+                <div id="flags-tab" class="tab-content">
+                    <div class="flags-container">
+                        <h2>Flag Submission</h2>
+
+                        <div class="flag-submit-box">
+                            <input type="text" id="flagInput" placeholder="FLAG{...}" class="flag-input">
+                            <button onclick="submitFlag()" class="submit-flag-btn">Submit Flag</button>
+                        </div>
+
+                        <div id="flagMessage" class="flag-message"></div>
+
+                        <div class="captured-flags">
+                            <h3>Captured Flags</h3>
+                            <div id="capturedFlagsList"></div>
+                        </div>
+
+                        <div class="flag-hints">
+                            <h3>Where to Find Flags</h3>
+                            <ul>
+                                <li>SQL Injection: Bypass login authentication</li>
+                                <li>Command Injection: Execute system commands</li>
+                                <li>XXE: Read external entities</li>
+                                <li>IDOR: Access admin user data (ID=1)</li>
+                                <li>Path Traversal: Read files in /flags/ directory</li>
+                                <li>SSRF: Access internal localhost services</li>
+                                <li>Deserialization: Grant yourself admin privileges</li>
+                                <li>Privilege Escalation: Change your role to admin</li>
+                                <li>User Flag: Hidden in user documents</li>
+                                <li>Root Flag: Accessible only to admin role</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Secure Code Viewer -->
+    <div id="secureCodeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Secure Code Implementation</h2>
+                <span class="modal-close" onclick="closeSecureCodeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="code-tabs">
+                    <button class="code-tab-btn active" onclick="switchCodeTab('vulnerable')">
+                        ❌ Vulnerable Code
+                    </button>
+                    <button class="code-tab-btn" onclick="switchCodeTab('secure')">
+                        ✅ Secure Code
+                    </button>
+                    <button class="code-tab-btn" onclick="switchCodeTab('explanation')">
+                        📚 Explanation
+                    </button>
+                </div>
+
+                <div id="vulnerableCodeTab" class="code-tab-content active">
+                    <pre><code id="vulnerableCode"></code></pre>
+                </div>
+
+                <div id="secureCodeTab" class="code-tab-content">
+                    <pre><code id="secureCode"></code></pre>
+                </div>
+
+                <div id="explanationTab" class="code-tab-content">
+                    <pre id="explanation"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.2.1/lib/xterm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.7.0/lib/xterm-addon-fit.js"></script>
+    <script src="app-enhanced.js"></script>
+</body>
+</html>

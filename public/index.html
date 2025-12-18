@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWASP Top 10 Vulnerable Application</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>OWASP Top 10 Vulnerable Application</h1>
+            <p class="warning">⚠️ Educational Purpose Only - DO NOT use in production!</p>
+            <div id="user-info"></div>
+        </header>
+
+        <nav class="vulnerability-nav">
+            <button onclick="showSection('a01')" class="nav-btn">A01: Broken Access Control</button>
+            <button onclick="showSection('a02')" class="nav-btn">A02: Cryptographic Failures</button>
+            <button onclick="showSection('a03')" class="nav-btn">A03: Injection</button>
+            <button onclick="showSection('a04')" class="nav-btn">A04: Insecure Design</button>
+            <button onclick="showSection('a05')" class="nav-btn">A05: Security Misconfiguration</button>
+            <button onclick="showSection('a06')" class="nav-btn">A06: Vulnerable Components</button>
+            <button onclick="showSection('a07')" class="nav-btn">A07: Auth Failures</button>
+            <button onclick="showSection('a08')" class="nav-btn">A08: Integrity Failures</button>
+            <button onclick="showSection('a09')" class="nav-btn">A09: Logging Failures</button>
+            <button onclick="showSection('a10')" class="nav-btn">A10: SSRF</button>
+        </nav>
+
+        <main>
+            <!-- A01: Broken Access Control -->
+            <section id="a01" class="vuln-section">
+                <h2>A01:2021 – Broken Access Control</h2>
+                <div class="description">
+                    <p>Access control enforces policy such that users cannot act outside of their intended permissions.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: Insecure Direct Object Reference (IDOR)</h3>
+                    <p>Try accessing other users' data by changing the ID</p>
+                    <input type="number" id="userId" placeholder="User ID (try 1, 2, 3)" value="1">
+                    <button onclick="getUserData()">Get User Data</button>
+                    <pre id="userData" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Missing Function Level Access Control</h3>
+                    <p>Access admin endpoint without authentication</p>
+                    <button onclick="getAdminUsers()">Get All Users (Admin Only)</button>
+                    <pre id="adminUsers" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: Path Traversal</h3>
+                    <p>Read files outside the intended directory</p>
+                    <input type="text" id="filename" placeholder="Filename (try ../app.js)" value="public.txt">
+                    <button onclick="readFile()">Read File</button>
+                    <pre id="fileContent" class="output"></pre>
+                </div>
+            </section>
+
+            <!-- A02: Cryptographic Failures -->
+            <section id="a02" class="vuln-section" style="display:none;">
+                <h2>A02:2021 – Cryptographic Failures</h2>
+                <div class="description">
+                    <p>Failures related to cryptography which often lead to exposure of sensitive data.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: Transmitting Sensitive Data Without Encryption</h3>
+                    <p>Sending credit card data over unencrypted connection</p>
+                    <input type="text" id="creditCard" placeholder="Credit Card Number" value="4111111111111111">
+                    <input type="text" id="cvv" placeholder="CVV" value="123">
+                    <input type="number" id="amount" placeholder="Amount" value="100">
+                    <button onclick="processPayment()">Process Payment</button>
+                    <pre id="paymentResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Weak Cryptographic Algorithm</h3>
+                    <p>Generating tokens with weak secrets</p>
+                    <input type="text" id="tokenUsername" placeholder="Username" value="admin">
+                    <button onclick="generateToken()">Generate Token</button>
+                    <pre id="tokenResult" class="output"></pre>
+                    <p class="hint">Hint: The token uses a weak secret "secret" - try decoding at jwt.io</p>
+                </div>
+            </section>
+
+            <!-- A03: Injection -->
+            <section id="a03" class="vuln-section" style="display:none;">
+                <h2>A03:2021 – Injection</h2>
+                <div class="description">
+                    <p>User-supplied data is not validated, filtered, or sanitized by the application.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: SQL Injection</h3>
+                    <p>Login form vulnerable to SQL injection</p>
+                    <input type="text" id="loginUsername" placeholder="Username">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button onclick="login()">Login</button>
+                    <pre id="loginResult" class="output"></pre>
+                    <p class="hint">Hint: Try username: admin' OR '1'='1 and any password</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Command Injection</h3>
+                    <p>Ping utility vulnerable to command injection</p>
+                    <input type="text" id="pingHost" placeholder="Host to ping" value="localhost">
+                    <button onclick="pingHost()">Ping</button>
+                    <pre id="pingResult" class="output"></pre>
+                    <p class="hint">Hint: Try: localhost; ls -la or localhost && whoami</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: XXE (XML External Entity) Injection</h3>
+                    <p>XML parser vulnerable to XXE attacks</p>
+                    <textarea id="xmlInput" rows="6" placeholder="XML content">
+<?xml version="1.0"?>
+<user>
+  <name>John</name>
+  <email>john@example.com</email>
+</user></textarea>
+                    <button onclick="parseXML()">Parse XML</button>
+                    <pre id="xmlResult" class="output"></pre>
+                    <p class="hint">Hint: Try injecting external entities to read files</p>
+                </div>
+            </section>
+
+            <!-- A04: Insecure Design -->
+            <section id="a04" class="vuln-section" style="display:none;">
+                <h2>A04:2021 – Insecure Design</h2>
+                <div class="description">
+                    <p>Missing or ineffective control design; different from poor implementation.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: No Rate Limiting on Password Reset</h3>
+                    <p>Allows unlimited password reset attempts (user enumeration)</p>
+                    <input type="email" id="resetEmail" placeholder="Email" value="admin@example.com">
+                    <button onclick="resetPassword()">Reset Password</button>
+                    <pre id="resetResult" class="output"></pre>
+                    <p class="hint">Hint: The response tells you if the email exists</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Weak Security Questions</h3>
+                    <p>Account recovery using easily guessable answers</p>
+                    <input type="text" id="recoverUsername" placeholder="Username" value="admin">
+                    <input type="text" id="maidenName" placeholder="Mother's Maiden Name" value="Smith">
+                    <button onclick="recoverAccount()">Recover Account</button>
+                    <pre id="recoverResult" class="output"></pre>
+                </div>
+            </section>
+
+            <!-- A05: Security Misconfiguration -->
+            <section id="a05" class="vuln-section" style="display:none;">
+                <h2>A05:2021 – Security Misconfiguration</h2>
+                <div class="description">
+                    <p>Missing appropriate security hardening or improperly configured permissions.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: Verbose Error Messages</h3>
+                    <p>Debug endpoint exposing system information</p>
+                    <input type="text" id="debugQuery" placeholder="JavaScript code" value="1+1">
+                    <button onclick="debugQuery()">Execute</button>
+                    <pre id="debugResult" class="output"></pre>
+                    <p class="hint">Hint: Try: process.env or invalid code to see stack traces</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Default Credentials</h3>
+                    <p>Admin panel with default credentials</p>
+                    <input type="text" id="adminUsername" placeholder="Username" value="admin">
+                    <input type="password" id="adminPassword" placeholder="Password" value="admin">
+                    <button onclick="adminLogin()">Admin Login</button>
+                    <pre id="adminLoginResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: Directory Listing</h3>
+                    <p>Exposing directory structure</p>
+                    <button onclick="listFiles()">List Files</button>
+                    <pre id="filesList" class="output"></pre>
+                </div>
+            </section>
+
+            <!-- A06: Vulnerable and Outdated Components -->
+            <section id="a06" class="vuln-section" style="display:none;">
+                <h2>A06:2021 – Vulnerable and Outdated Components</h2>
+                <div class="description">
+                    <p>Using components with known vulnerabilities or outdated versions.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Component Information</h3>
+                    <button onclick="getComponentInfo()">Check Components</button>
+                    <pre id="componentInfo" class="output"></pre>
+                    <p class="hint">Run 'npm audit' in the terminal to see vulnerabilities</p>
+                </div>
+            </section>
+
+            <!-- A07: Identification and Authentication Failures -->
+            <section id="a07" class="vuln-section" style="display:none;">
+                <h2>A07:2021 – Identification and Authentication Failures</h2>
+                <div class="description">
+                    <p>Confirmation of user identity, authentication, and session management is critical.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: Weak Password Policy</h3>
+                    <p>Registration with no password requirements</p>
+                    <input type="text" id="regUsername" placeholder="Username">
+                    <input type="password" id="regPassword" placeholder="Password (try '123')">
+                    <input type="email" id="regEmail" placeholder="Email">
+                    <button onclick="register()">Register</button>
+                    <pre id="regResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Session Fixation</h3>
+                    <p>Session ID exposed and predictable</p>
+                    <button onclick="getSessionId()">Get Session ID</button>
+                    <pre id="sessionId" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: No Account Lockout</h3>
+                    <p>Brute force attack possible - unlimited login attempts</p>
+                    <input type="text" id="bruteUsername" placeholder="Username" value="admin">
+                    <input type="password" id="brutePassword" placeholder="Password">
+                    <button onclick="attemptLogin()">Try Login</button>
+                    <pre id="bruteResult" class="output"></pre>
+                    <p class="hint">Notice no lockout after multiple failed attempts</p>
+                </div>
+            </section>
+
+            <!-- A08: Software and Data Integrity Failures -->
+            <section id="a08" class="vuln-section" style="display:none;">
+                <h2>A08:2021 – Software and Data Integrity Failures</h2>
+                <div class="description">
+                    <p>Code and infrastructure that does not protect against integrity violations.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: Insecure Deserialization</h3>
+                    <p>Deserializing untrusted data without validation</p>
+                    <textarea id="deserializeData" rows="3">{"admin":true,"username":"hacker"}</textarea>
+                    <button onclick="deserialize()">Deserialize</button>
+                    <pre id="deserializeResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: Mass Assignment</h3>
+                    <p>Allowing users to modify sensitive fields</p>
+                    <input type="number" id="updateUserId" placeholder="User ID" value="2">
+                    <input type="text" id="updateRole" placeholder="Role" value="admin">
+                    <input type="email" id="updateEmail" placeholder="Email" value="hacker@example.com">
+                    <button onclick="updateProfile()">Update Profile</button>
+                    <pre id="updateResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: Unsigned Updates</h3>
+                    <p>Auto-update without signature verification</p>
+                    <button onclick="checkUpdate()">Check for Updates</button>
+                    <pre id="updateCheck" class="output"></pre>
+                </div>
+            </section>
+
+            <!-- A09: Security Logging and Monitoring Failures -->
+            <section id="a09" class="vuln-section" style="display:none;">
+                <h2>A09:2021 – Security Logging and Monitoring Failures</h2>
+                <div class="description">
+                    <p>Without logging and monitoring, breaches cannot be detected.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: No Audit Logging</h3>
+                    <p>Critical action without logging</p>
+                    <input type="number" id="deleteUserId" placeholder="User ID to delete" value="3">
+                    <button onclick="deleteUser()">Delete User</button>
+                    <pre id="deleteResult" class="output"></pre>
+                    <p class="hint">Check server console - minimal logging of this critical action</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: No Alerting on Suspicious Activity</h3>
+                    <p>Admin actions without monitoring</p>
+                    <input type="text" id="adminActionType" placeholder="Action" value="delete_all">
+                    <input type="text" id="adminActionTarget" placeholder="Target" value="users">
+                    <button onclick="performAdminAction()">Perform Action</button>
+                    <pre id="adminActionResult" class="output"></pre>
+                </div>
+            </section>
+
+            <!-- A10: Server-Side Request Forgery (SSRF) -->
+            <section id="a10" class="vuln-section" style="display:none;">
+                <h2>A10:2021 – Server-Side Request Forgery (SSRF)</h2>
+                <div class="description">
+                    <p>SSRF flaws occur when an application fetches a remote resource without validating the user-supplied URL.</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 1: SSRF - Fetch Arbitrary URL</h3>
+                    <p>Server fetches any URL provided by user</p>
+                    <input type="text" id="fetchUrl" placeholder="URL to fetch" value="http://example.com">
+                    <button onclick="fetchUrl()">Fetch URL</button>
+                    <pre id="fetchResult" class="output"></pre>
+                    <p class="hint">Try: http://localhost:3000/api/admin/users or http://169.254.169.254/latest/meta-data/ (AWS metadata)</p>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 2: SSRF - Open Proxy</h3>
+                    <p>Application acts as an open proxy</p>
+                    <input type="text" id="proxyTarget" placeholder="Target URL" value="http://localhost:3000/api/component-info">
+                    <button onclick="proxyRequest()">Proxy Request</button>
+                    <pre id="proxyResult" class="output"></pre>
+                </div>
+
+                <div class="demo-box">
+                    <h3>Demo 3: SSRF - Malicious Webhook</h3>
+                    <p>Webhook callback without validation</p>
+                    <input type="text" id="callbackUrl" placeholder="Callback URL" value="http://localhost:3000/api/admin/users">
+                    <textarea id="webhookData" rows="2">{"event":"test"}</textarea>
+                    <button onclick="triggerWebhook()">Trigger Webhook</button>
+                    <pre id="webhookResult" class="output"></pre>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>This application is for educational purposes only. It demonstrates common web application vulnerabilities.</p>
+            <p>Never deploy this application to a production environment or public network.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
